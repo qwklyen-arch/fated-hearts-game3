@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fated Hearts: Five Crossroads — Interactive Otome Visual Novel</title>
+<style>
+  :root {
+    --bg-dark: #090b12;
+    --panel-bg: rgba(16, 20, 34, 0.88);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #f43f5e;
+    --accent-soft: rgba(244, 63, 94, 0.18);
+    --gold: #fbbf24;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .hidden {
+    display: none !important;
+    pointer-events: none !important;
+  }
+
+  /* Portal / Launcher View */
+  #portal-view {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(244, 63, 94, 0.18), transparent 45%),
+      radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.16), transparent 45%),
+      radial-gradient(circle at 50% 85%, rgba(168, 85, 247, 0.14), transparent 50%),
+      #090b12;
+    padding: 24px 20px 56px;
+  }
+
+  .portal-container {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .portal-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--panel-border);
+    font-size: 12px;
+    color: #e2e8f0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--panel-border);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    text-decoration: none;
+  }
+
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    border-color: rgba(251, 113, 133, 0.6);
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(225, 29, 72, 0.35);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #fb7185, #f43f5e);
+  }
+
+  .btn-lg {
+    padding: 14px 26px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+
+  .hero-block {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 40px;
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 6vw, 54px);
+    line-height: 1.08;
+    margin: 12px 0 14px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-title span {
+    background: linear-gradient(90deg, #fda4af, #38bdf8, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-sub {
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 auto 24px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .cast-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .cast-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cast-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(251, 113, 133, 0.55);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .cast-avatar-box {
+    width: 100%;
+    height: 140px;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .cast-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .cast-role {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .cast-loc {
+    font-size: 11px;
+    color: #fda4af;
+    margin-top: auto;
+  }
+
+  .info-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .info-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #cbd5e1;
+  }
+
+  /* Game Stage View */
+  #game-view {
+    position: relative;
+    width: 100vw;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  #scene-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  #fx-layer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .game-header {
+    position: relative;
+    z-index: 30;
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(to bottom, rgba(7, 10, 19, 0.88), rgba(7, 10, 19, 0.35));
+  }
+
+  .header-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 12px;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+
+  .btn-sm {
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  /* Rival Jealousy Toast */
+  #jealousy-toast {
+    position: fixed;
+    top: 66px;
+    right: 16px;
+    z-index: 35;
+    max-width: 340px;
+    background: rgba(24, 12, 24, 0.94);
+    border: 1px solid rgba(244, 63, 94, 0.55);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .jealousy-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fda4af;
+    margin-bottom: 4px;
+  }
+
+  .jealousy-text {
+    font-size: 12px;
+    color: #f8fafc;
+    line-height: 1.4;
+  }
+
+  /* Character Stage */
+  .character-stage {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 12px;
+    pointer-events: auto;
+  }
+
+  .char-wrapper {
+    position: relative;
+    width: min(340px, 78vw);
+    height: min(390px, 44vh);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transition: transform 0.22s ease;
+  }
+
+  .char-wrapper.hugged {
+    transform: scale(1.1) translateY(8px);
+  }
+
+  .char-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
+  }
+
+  .zone-btn {
+    position: absolute;
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    cursor: pointer;
+    color: transparent;
+    font-size: 11px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .zone-btn:hover {
+    background: rgba(244, 63, 94, 0.18);
+    border-color: rgba(253, 164, 175, 0.85);
+    color: #fff;
+  }
+
+  .zone-hair { top: 6%; left: 26%; width: 48%; height: 22%; }
+  .zone-cheek-l { top: 31%; left: 25%; width: 17%; height: 15%; }
+  .zone-cheek-r { top: 31%; right: 25%; width: 17%; height: 15%; }
+  .zone-chest { top: 53%; left: 28%; width: 44%; height: 28%; }
+
+  .kiss-mark {
+    position: absolute;
+    font-size: 22px;
+    pointer-events: none;
+    animation: popFade 1.5s ease forwards;
+  }
+
+  .float-particle {
+    position: fixed;
+    font-size: 20px;
+    pointer-events: none;
+    animation: floatUp 1.5s ease-out forwards;
+  }
+
+  @keyframes popFade {
+    0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+    25% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+    100% { transform: scale(1) translateY(-18px); opacity: 0; }
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.8); opacity: 1; }
+    100% { transform: translateY(-95px) scale(1.25); opacity: 0; }
+  }
+
+  /* Bottom Control Deck */
+  .bottom-deck {
+    position: relative;
+    z-index: 30;
+    pointer-events: auto;
+    max-width: 1060px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 12px 14px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 820px) {
+    .bottom-deck {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .glass-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border);
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+  }
+
+  .char-switcher {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .char-tab {
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .char-tab.active {
+    background: rgba(244, 63, 94, 0.25);
+    border-color: #fb7185;
+    color: #fff;
+  }
+
+  .speaker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .speaker-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fda4af;
+  }
+
+  .meters-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+  }
+
+  .dialogue-box {
+    min-height: 62px;
+    font-size: 14px;
+    line-height: 1.52;
+    color: #f8fafc;
+    margin-bottom: 8px;
+  }
+
+  .chapter-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mode-tab.active {
+    background: #e11d48;
+    border-color: #fb7185;
+    color: #fff;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-height: 164px;
+    overflow-y: auto;
+  }
+
+  .action-btn {
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .action-btn:hover:not(:disabled) {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: #fb7185;
+  }
+
+  .action-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(4, 6, 12, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    max-width: 680px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #111627;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+  }
+
+  .map-item {
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    text-align: left;
+    color: #f8fafc;
+    cursor: pointer;
+  }
+
+  .map-item:hover {
+    border-color: #fb7185;
+    background: rgba(244, 63, 94, 0.16);
+  }
+
+  .toast-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+    color: #f8fafc;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PORTAL / LAUNCHER VIEW ==================== -->
+<section id="portal-view">
+  <div class="portal-container">
+    <div class="portal-topbar">
+      <div class="badge-pill">
+        <span>✨ Fated Hearts: Five Crossroads</span>
+        <span>•</span>
+        <span>Offline-Ready Otome VN</span>
+      </div>
+      <div class="header-group">
+        <button type="button" class="btn btn-sm" id="portal-copy-link">🔗 Copy Play Link</button>
+        <button type="button" class="btn btn-sm" id="portal-download-html">⬇ Download Standalone HTML</button>
+      </div>
+    </div>
+
+    <div class="hero-block">
+      <div class="badge-pill">Strangers at First • Rival Jealousy • 6 Realistic Locations • 7 Endings</div>
+      <h1 class="hero-title">Five Strangers, One <span>Fated Choice</span></h1>
+      <p class="hero-sub">
+        Start as strangers and travel across realistic painted scenes—from sunlit school hallways to rainy train stations and Parisian clocktowers. Every kiss, hug, gift, and destination shapes your story with <strong>Gojo</strong>, <strong>Megumi</strong>, <strong>Sukuna</strong>, <strong>Vanitas</strong>, and <strong>Miyamura</strong>.
+      </p>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary btn-lg" id="launch-game-btn">▶ Launch Game Now</button>
+        <button type="button" class="btn btn-lg" id="continue-game-btn">💾 Continue Saved Run</button>
+      </div>
+    </div>
+
+    <div class="cast-grid" id="portal-cast-grid"></div>
+
+    <div class="info-strip">
+      <div class="info-box">
+        <strong>1. Strangers at First:</strong> Everyone starts at 0% Trust. Earn trust through conversation, gifts, and gentle moments before hugs and cheek kisses unlock.
+      </div>
+      <div class="info-box">
+        <strong>2. Rival Jealousy & Travel Map:</strong> Choose where you go next on the map and watch rivals react when you get close to someone else.
+      </div>
+      <div class="info-box">
+        <strong>3. Multiple Endings & Offline File:</strong> Unlock 5 character endings, a Secret Harem Ending, or a Jealousy Implosion Ending—and download a self-contained HTML file anytime.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== GAME STAGE VIEW ==================== -->
+<section id="game-view" class="hidden">
+  <canvas id="scene-canvas"></canvas>
+  <div id="fx-layer"></div>
+
+  <header class="game-header">
+    <div class="header-group">
+      <button type="button" class="btn btn-sm" id="back-portal-btn">🏠 Portal</button>
+      <span class="hud-pill" id="hud-time">Day 1 • Morning</span>
+      <span class="hud-pill" id="hud-location">🏫 School Hallway</span>
+    </div>
+    <div class="header-group">
+      <button type="button" class="btn btn-sm" id="open-map-btn">🗺️ Travel Map</button>
+      <button type="button" class="btn btn-sm" id="open-endings-btn">🏆 Endings</button>
+      <button type="button" class="btn btn-sm" id="sound-toggle-btn">🔊 SFX On</button>
+      <button type="button" class="btn btn-sm" id="reset-game-btn">↺ Reset</button>
+    </div>
+  </header>
+
+  <div id="jealousy-toast" class="hidden" title="Click to switch & soothe">
+    <div class="jealousy-title" id="jealousy-title">💢 Rival Jealousy</div>
+    <div class="jealousy-text" id="jealousy-text"></div>
+  </div>
+
+  <main class="character-stage">
+    <div class="char-wrapper" id="char-wrapper">
+      <svg id="char-svg" class="char-svg" viewBox="0 0 300 360" xmlns="http://www.w3.org/2000/svg"></svg>
+      <button type="button" class="zone-btn zone-hair" data-zone="hair" title="Ruffle Hair">Hair</button>
+      <button type="button" class="zone-btn zone-cheek-l" data-zone="cheek" title="Kiss Left Cheek">Kiss</button>
+      <button type="button" class="zone-btn zone-cheek-r" data-zone="cheek" title="Kiss Right Cheek">Kiss</button>
+      <button type="button" class="zone-btn zone-chest" data-zone="chest" title="Lean on Chest">Chest</button>
+    </div>
+  </main>
+
+  <footer class="bottom-deck">
+    <div class="glass-panel">
+      <div class="char-switcher" id="char-switcher"></div>
+      <div class="speaker-row">
+        <span class="speaker-name" id="speaker-name">Izumi Miyamura</span>
+        <div class="meters-row" id="char-meters"></div>
+      </div>
+      <div class="dialogue-box" id="dialogue-text"></div>
+      <div class="chapter-progress">
+        <span id="chapter-label">Chapter 1: Passing Strangers</span>
+        <span id="stage-counter">Stage 1 / 4</span>
+      </div>
+    </div>
+
+    <div class="glass-panel">
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" data-mode="talk">💬 Talk</button>
+        <button type="button" class="mode-tab" data-mode="touch">💞 Touch</button>
+        <button type="button" class="mode-tab" data-mode="gift">🎁 Gift</button>
+      </div>
+      <div class="action-grid" id="action-grid"></div>
+    </div>
+  </footer>
+</section>
+
+<!-- ==================== MODAL ==================== -->
+<div id="modal-backdrop" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modal-title">Modal</h3>
+      <button type="button" class="btn btn-sm" id="modal-close-btn">✕ Close</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast-banner" class="toast-banner hidden"></div>
+
+<script>
+(function () {
+  // Capture pristine source before DOM mutations for clean offline HTML export
+  const PRISTINE_HTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+  const LOCATIONS = [
+    { id: "hallway", name: "School Hallway", icon: "🏫", defaultChar: "miyamura", desc: "Sunlit wooden corridor with lockers & cherry blossom light." },
+    { id: "station", name: "Rainy Station", icon: "🌧️", defaultChar: "megumi", desc: "Wet commuter platform with neon reflections & falling rain." },
+    { id: "rooftop", name: "High-Rise Rooftop", icon: "🌇", defaultChar: "gojo", desc: "Golden sunset skyline above bustling city towers." },
+    { id: "clocktower", name: "Paris Clocktower", icon: "🕰️", defaultChar: "vanitas", desc: "Moonlit brass gears & wrought-iron balconies." },
+    { id: "shrine", name: "Crimson Shrine", icon: "⛩️", defaultChar: "sukuna", desc: "Twilight vermilion torii gates & glowing stone lanterns." },
+    { id: "cafe", name: "Corner Café", icon: "☕", defaultChar: "miyamura", desc: "Warm amber pendants, pastry counter & quiet window seats." }
+  ];
+
+  const CHARACTERS = {
+    miyamura: {
+      id: "miyamura",
+      name: "Izumi Miyamura",
+      role: "Quiet Classmate • Hidden Ink & Piercings",
+      homeLoc: "hallway",
+      accent: "#60a5fa",
+      hair: "#1e293b",
+      skin: "#fde6d8",
+      eye: "#475569",
+      outfit: "#1d4ed8",
+      greeting: "Oh—sorry! I wasn't watching where I was walking in the hallway... I'm Miyamura.",
+      stages: [
+        "Chapter 1: Two strangers bumping shoulders by the lockers.",
+        "Chapter 2: Sharing quiet breaks away from noisy crowds.",
+        "Chapter 3: He lets you see past his quiet school mask.",
+        "Chapter 4: Soft lingering glances that turn into something real."
+      ],
+      jealousLine: "Wait... you were laughing right next to them. I don't really like feeling left behind like that...",
+      endingTitle: "Sunlight Behind Quiet Eyes (Miyamura Ending)",
+      endingDesc: "Away from crowded hallways, Miyamura takes your hand gently and promises he'll always walk beside you."
+    },
+    gojo: {
+      id: "gojo",
+      name: "Satoru Gojo",
+      role: "Tall White-Haired Stranger • Six Eyes",
+      homeLoc: "rooftop",
+      accent: "#38bdf8",
+      hair: "#f8fafc",
+      skin: "#fff1e6",
+      eye: "#0ea5e9",
+      outfit: "#0f172a",
+      greeting: "Whoa, hey there! Most people don't just stroll up to a guy on a rooftop. Name's Satoru Gojo.",
+      stages: [
+        "Chapter 1: A playful stranger with sky-blue eyes and too much confidence.",
+        "Chapter 2: Teasing banter that slowly drops its guard.",
+        "Chapter 3: A rare quiet moment when his smirk softens.",
+        "Chapter 4: Limitless attention aimed squarely at you."
+      ],
+      jealousLine: "Oi, oi~ giving someone else that look? Hey, eyes over here, okay?",
+      endingTitle: "Infinite Sky Above Two Hearts (Gojo Ending)",
+      endingDesc: "With the sunset fading behind the skyline, Gojo lowers his guard completely and admits you're his favorite exception."
+    },
+    megumi: {
+      id: "megumi",
+      name: "Megumi Fushiguro",
+      role: "Stoic Rain-Soaked Stranger • Shadow User",
+      homeLoc: "station",
+      accent: "#818cf8",
+      hair: "#0f172a",
+      skin: "#f8e3d4",
+      eye: "#4f46e5",
+      outfit: "#1e1b4b",
+      greeting: "You're standing out in the rain without an umbrella. I'm Fushiguro—try not to catch a cold.",
+      stages: [
+        "Chapter 1: Crossing paths under a cold downpour at the station.",
+        "Chapter 2: Dry words hiding real concern for your safety.",
+        "Chapter 3: A calm, steady presence when everything else feels loud.",
+        "Chapter 4: Quiet devotion he rarely shows to anyone else."
+      ],
+      jealousLine: "...Tch. You didn't need to get that close to them. Come over here.",
+      endingTitle: "Shelter in the Pouring Rain (Megumi Ending)",
+      endingDesc: "Beneath the echoing station roof, Fushiguro shares his warmth and refuses to let anyone else take your side."
+    },
+    vanitas: {
+      id: "vanitas",
+      name: "Vanitas",
+      role: "Theatrical Stranger • Moonlit Clocktower",
+      homeLoc: "clocktower",
+      accent: "#c084fc",
+      hair: "#e2e8f0",
+      skin: "#fff0e5",
+      eye: "#a855f7",
+      outfit: "#3b0764",
+      greeting: "How delightfully reckless—climbing up to a moonlit clocktower with a complete stranger like me.",
+      stages: [
+        "Chapter 1: A dramatic introduction high above Paris.",
+        "Chapter 2: Sharp wit and theatrical charm.",
+        "Chapter 3: Underneath the showmanship, a surprisingly earnest heart.",
+        "Chapter 4: A midnight vow written in starlight."
+      ],
+      jealousLine: "Hmph! Playing actor with someone else while I'm right here? Unforgivable!",
+      endingTitle: "Midnight Gears & Starlight (Vanitas Ending)",
+      endingDesc: "As the clocktower chimes midnight, Vanitas bows with a crooked smile and claims you as his dearest accomplice."
+    },
+    sukuna: {
+      id: "sukuna",
+      name: "Ryomen Sukuna",
+      role: "Commanding Stranger • Crimson Shrine",
+      homeLoc: "shrine",
+      accent: "#f43f5e",
+      hair: "#fb7185",
+      skin: "#fde2d4",
+      eye: "#e11d48",
+      outfit: "#4c0519",
+      greeting: "You dare step past the torii gates without flinching? Interesting little human... I am Sukuna.",
+      stages: [
+        "Chapter 1: A dangerous stranger at the twilight shrine.",
+        "Chapter 2: Testing your nerve with sharp, commanding words.",
+        "Chapter 3: Amusement turns into possessive fixation.",
+        "Chapter 4: An unyielding claim over your heart."
+      ],
+      jealousLine: "Grrr... turning your back on me for another? Know your place and look at me.",
+      endingTitle: "Crimson Torii & Sovereign Bond (Sukuna Ending)",
+      endingDesc: "Beneath glowing lanterns, Sukuna lowers his proud gaze just enough to keep you close forever."
+    }
+  };
+
+  const GIFTS = [
+    { id: "matcha", label: "🍵 Warm Matcha", trust: 14, blush: 12, line: "You brought this for me? ...Thanks, I actually really needed that." },
+    { id: "pastry", label: "🥐 Sweet Pastry", trust: 16, blush: 16, line: "Ooh, smells amazing! Sharing sweets with you isn't bad at all." },
+    { id: "note", label: "💌 Handwritten Note", trust: 20, blush: 22, line: "W-Wait... you wrote all of this yourself? Let me read it again..." },
+    { id: "ring", label: "🌙 Silver Charm", trust: 25, blush: 28, line: "A charm just for me...? Careful, I might get way too attached." }
+  ];
+
+  const defaultState = () => {
+    const chars = {};
+    Object.keys(CHARACTERS).forEach((id) => {
+      chars[id] = { trust: 0, blush: 0, jealousy: 0, stage: 1, kisses: 0, hugs: 0 };
+    });
+    return {
+      launched: false,
+      day: 1,
+      periodIndex: 0,
+      locationId: "hallway",
+      activeChar: "miyamura",
+      mode: "talk",
+      soundOn: true,
+      hugged: false,
+      unlockedEndings: [],
+      chars
+    };
+  };
+
+  const PERIODS = ["Morning", "Afternoon", "Evening", "Night"];
+  let state = loadSavedState() || defaultState();
+  let animFrameId = null;
+
+  // Web Audio gentle chime
+  let audioCtx = null;
+  function playChime(freq = 520, duration = 0.14) {
+    if (!state.soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast-banner");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem("fated_hearts_save_v1", JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem("fated_hearts_save_v1");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const base = defaultState();
+      return { ...base, ...parsed, chars: { ...base.chars, ...(parsed.chars || {}) } };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function hasSavedProgress() {
+    return Object.values(state.chars).some((c) => c.trust > 0 || c.blush > 0 || c.kisses > 0);
+  }
+
+  function setDialogue(text) {
+    document.getElementById("dialogue-text").textContent = text;
+  }
+
+  function spawnParticle(emoji, x, y) {
+    const layer = document.getElementById("fx-layer");
+    const span = document.createElement("span");
+    span.className = "float-particle";
+    span.textContent = emoji;
+    span.style.left = (x || window.innerWidth * 0.5) + "px";
+    span.style.top = (y || window.innerHeight * 0.45) + "px";
+    layer.appendChild(span);
+    setTimeout(() => span.remove(), 1500);
+  }
+
+  function spawnKissMark(relX, relY) {
+    const wrapper = document.getElementById("char-wrapper");
+    const mark = document.createElement("span");
+    mark.className = "kiss-mark";
+    mark.textContent = "💋";
+    mark.style.left = relX + "px";
+    mark.style.top = relY + "px";
+    wrapper.appendChild(mark);
+    setTimeout(() => mark.remove(), 1500);
+  }
+
+  function triggerRivalJealousy(currentId) {
+    const rivals = Object.keys(CHARACTERS).filter((id) => id !== currentId);
+    const chosen = rivals[Math.floor(Math.random() * rivals.length)];
+    const rState = state.chars[chosen];
+    rState.jealousy = Math.min(100, rState.jealousy + 18);
+
+    const toast = document.getElementById("jealousy-toast");
+    document.getElementById("jealousy-title").textContent = `💢 ${CHARACTERS[chosen].name} (Jealousy ${rState.jealousy}%)`;
+    document.getElementById("jealousy-text").textContent = CHARACTERS[chosen].jealousLine + " (Click to switch)";
+    toast.dataset.rivalId = chosen;
+    toast.classList.remove("hidden");
+
+    if (rState.jealousy >= 100 && !state.unlockedEndings.includes("jealousy_implosion")) {
+      state.unlockedEndings.push("jealousy_implosion");
+      openEndingModal("Jealousy Implosion Ending", "Tension boiled over as rival jealousy reached 100%! Next time, soothe rivals or commit to one path.");
+    }
+  }
+
+  function checkEndings(charId) {
+    const c = state.chars[charId];
+    if (c.trust >= 80 && c.blush >= 70) {
+      const key = "ending_" + charId;
+      if (!state.unlockedEndings.includes(key)) {
+        state.unlockedEndings.push(key);
+        const info = CHARACTERS[charId];
+        saveState();
+        openEndingModal(info.endingTitle, info.endingDesc);
+      }
+    }
+    const highCount = Object.values(state.chars).filter((x) => x.trust >= 55).length;
+    if (highCount >= 3 && !state.unlockedEndings.includes("secret_harem")) {
+      state.unlockedEndings.push("secret_harem");
+      saveState();
+      openEndingModal("Secret Crossroads Ending", "Three hearts beat closely for you at once—every path remains tangled in fate.");
+    }
+  }
+
+  function advanceStageIfNeeded(charId) {
+    const c = state.chars[charId];
+    if (c.trust >= 75) c.stage = 4;
+    else if (c.trust >= 45) c.stage = 3;
+    else if (c.trust >= 20) c.stage = 2;
+    else c.stage = 1;
+  }
+
+  function applyInteraction(type, payload) {
+    const id = state.activeChar;
+    const info = CHARACTERS[id];
+    const c = state.chars[id];
+    state.hugged = false;
+
+    if (type === "talk") {
+      c.trust = Math.min(100, c.trust + 10);
+      c.blush = Math.min(100, c.blush + 6);
+      setDialogue(payload.reply);
+      playChime(540);
+      spawnParticle("💬", window.innerWidth * 0.5, window.innerHeight * 0.42);
+    } else if (type === "hair") {
+      c.trust = Math.min(100, c.trust + 8);
+      c.blush = Math.min(100, c.blush + 10);
+      setDialogue(`${info.name} blinks softly as you ruffle their hair. "Hey... that actually felt kind of nice."`);
+      playChime(600);
+      spawnParticle("✨", window.innerWidth * 0.5, window.innerHeight * 0.32);
+    } else if (type === "hold_hands") {
+      if (c.trust < 15) {
+        setDialogue(`We barely know each other yet... maybe talk a bit more before holding hands.`);
+        playChime(320);
+        return;
+      }
+      c.trust = Math.min(100, c.trust + 14);
+      c.blush = Math.min(100, c.blush + 18);
+      setDialogue(`Your fingers brush against ${info.name}'s hand—neither of you pulls away right away.`);
+      playChime(660);
+      spawnParticle("🤍", window.innerWidth * 0.5, window.innerHeight * 0.48);
+    } else if (type === "hug") {
+      if (c.trust < 30) {
+        setDialogue(`${info.name} steps back slightly with a surprised blink. "Whoa—slow down, we're still getting to know each other!"`);
+        playChime(340);
+        return;
+      }
+      state.hugged = true;
+      c.hugs += 1;
+      c.trust = Math.min(100, c.trust + 16);
+      c.blush = Math.min(100, c.blush + 22);
+      setDialogue(`You pull ${info.name} into a warm hug. After a quiet second, their arms wrap gently around you.`);
+      playChime(700);
+      spawnParticle("🫂", window.innerWidth * 0.5, window.innerHeight * 0.42);
+      triggerRivalJealousy(id);
+    } else if (type === "kiss") {
+      if (c.trust < 40) {
+        setDialogue(`${info.name} freezes completely as you lean in. "H-Hold on! Build a little more trust first!"`);
+        playChime(350);
+        return;
+      }
+      c.kisses += 1;
+      c.trust = Math.min(100, c.trust + 15);
+      c.blush = Math.min(100, c.blush + 28);
+      spawnKissMark(115 + Math.random() * 55, 115 + Math.random() * 25);
+      spawnParticle("💋", window.innerWidth * 0.5, window.innerHeight * 0.36);
+      setDialogue(`A soft kiss lands on ${info.name}'s cheek (#${c.kisses})! Their face turns bright red.`);
+      playChime(780);
+      triggerRivalJealousy(id);
+    } else if (type === "soothe") {
+      c.jealousy = Math.max(0, c.jealousy - 35);
+      c.trust = Math.min(100, c.trust + 8);
+      setDialogue(`${info.name}'s tense shoulders relax a little. "...Fine. Just stay where I can see you."`);
+      playChime(580);
+      spawnParticle("🌸", window.innerWidth * 0.5, window.innerHeight * 0.4);
+    } else if (type === "gift") {
+      c.trust = Math.min(100, c.trust + payload.trust);
+      c.blush = Math.min(100, c.blush + payload.blush);
+      setDialogue(payload.line);
+      playChime(740);
+      spawnParticle("🎁", window.innerWidth * 0.5, window.innerHeight * 0.38);
+      triggerRivalJealousy(id);
+    }
+
+    advanceStageIfNeeded(id);
+    saveState();
+    renderGameUI();
+    checkEndings(id);
+  }
+
+  function renderCharacterSVG(id, blush) {
+    const info = CHARACTERS[id];
+    const svg = document.getElementById("char-svg");
+    const blushOpacity = Math.min(0.85, blush / 100);
+    const hasGlasses = id === "miyamura" && state.chars[id].stage < 3;
+    const hasBlindfold = id === "gojo" && blush < 55;
+
+    svg.innerHTML = `
+      <ellipse cx="150" cy="342" rx="76" ry="12" fill="rgba(0,0,0,0.45)" />
+      <!-- Shoulders & Outfit -->
+      <path d="M55 340 Q65 245 150 242 Q235 245 245 340 Z" fill="${info.outfit}" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
+      <polygon points="150,245 125,340 175,340" fill="rgba(255,255,255,0.12)" />
+      <!-- Neck -->
+      <rect x="132" y="202" width="36" height="46" rx="14" fill="${info.skin}" />
+      <!-- Head -->
+      <ellipse cx="150" cy="148" rx="56" ry="64" fill="${info.skin}" />
+      <!-- Blush Cheeks -->
+      <ellipse cx="114" cy="162" rx="16" ry="9" fill="#fb7185" opacity="${blushOpacity}" />
+      <ellipse cx="186" cy="162" rx="16" ry="9" fill="#fb7185" opacity="${blushOpacity}" />
+      <!-- Eyes / Blindfold -->
+      ${
+        hasBlindfold
+          ? `<rect x="96" y="130" width="108" height="22" rx="8" fill="#090d16" stroke="#334155" stroke-width="2" />`
+          : `
+            <ellipse cx="124" cy="142" rx="10" ry="11" fill="#0f172a" />
+            <circle cx="124" cy="140" r="6.5" fill="${info.eye}" />
+            <circle cx="121" cy="137" r="2.5" fill="#ffffff" />
+            <ellipse cx="176" cy="142" rx="10" ry="11" fill="#0f172a" />
+            <circle cx="176" cy="140" r="6.5" fill="${info.eye}" />
+            <circle cx="173" cy="137" r="2.5" fill="#ffffff" />
+          `
+      }
+      ${
+        hasGlasses
+          ? `
+            <rect x="106" y="130" width="36" height="24" rx="5" fill="none" stroke="#e2e8f0" stroke-width="2.5" />
+            <rect x="158" y="130" width="36" height="24" rx="5" fill="none" stroke="#e2e8f0" stroke-width="2.5" />
+            <line x1="142" y1="141" x2="158" y2="141" stroke="#e2e8f0" stroke-width="2.5" />
+          `
+          : ""
+      }
+      <!-- Mouth -->
+      ${
+        blush >= 65
+          ? `<path d="M138 176 Q150 186 162 176" fill="none" stroke="#be123c" stroke-width="3" stroke-linecap="round" />`
+          : `<path d="M139 177 Q150 183 161 177" fill="none" stroke="#7f1d1d" stroke-width="2.5" stroke-linecap="round" />`
+      }
+      <!-- Hair -->
+      <path d="M90 144 Q88 68 150 64 Q212 68 210 144 Q196 106 174 114 Q158 94 144 116 Q120 98 90 144 Z" fill="${info.hair}" />
+    `;
+  }
+
+  function renderActions() {
+    const id = state.activeChar;
+    const c = state.chars[id];
+    const grid = document.getElementById("action-grid");
+    grid.innerHTML = "";
+
+    const addBtn = (label, onClick, disabled = false) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "action-btn";
+      b.textContent = label;
+      b.disabled = disabled;
+      b.addEventListener("click", onClick);
+      grid.appendChild(b);
+    };
+
+    if (state.mode === "talk") {
+      const prompts = [
+        { label: "👋 Ask About Here", reply: `${CHARACTERS[id].name} looks around ${LOCATIONS.find((l) => l.id === state.locationId).name}. "It's peaceful when we're not rushing past each other."` },
+        { label: "😊 Compliment Smile", reply: `A faint warmth crosses ${CHARACTERS[id].name}'s face. "You say things like that so casually..."` },
+        { label: "📖 Share a Secret", reply: `${CHARACTERS[id].name} leans a little closer, listening intently. "I won't tell anyone. You can trust me."` },
+        { label: "🌸 Ask to Stay Longer", reply: `"Stay a little longer?" ${CHARACTERS[id].name} nods slowly. "Yeah... I don't want to head back just yet."` }
+      ];
+      prompts.forEach((p) => addBtn(p.label, () => applyInteraction("talk", p)));
+      if (c.jealousy > 0) {
+        addBtn(`💞 Soothe Jealousy (${c.jealousy}%)`, () => applyInteraction("soothe"));
+      }
+    } else if (state.mode === "touch") {
+      addBtn("✨ Ruffle Hair", () => applyInteraction("hair"));
+      addBtn(`🤝 Hold Hands (${c.trust >= 15 ? "Ready" : "15% Trust"})`, () => applyInteraction("hold_hands"));
+      addBtn(`🫂 Warm Hug (${c.trust >= 30 ? "Ready" : "30% Trust"})`, () => applyInteraction("hug"));
+      addBtn(`💋 Kiss Cheek (${c.trust >= 40 ? "Ready" : "40% Trust"})`, () => applyInteraction("kiss"));
+    } else if (state.mode === "gift") {
+      GIFTS.forEach((g) => addBtn(`${g.label} (+${g.trust}% Trust)`, () => applyInteraction("gift", g)));
+    }
+  }
+
+  function renderGameUI() {
+    const loc = LOCATIONS.find((l) => l.id === state.locationId) || LOCATIONS[0];
+    const id = state.activeChar;
+    const info = CHARACTERS[id];
+    const c = state.chars[id];
+
+    document.getElementById("hud-time").textContent = `Day ${state.day} • ${PERIODS[state.periodIndex]}`;
+    document.getElementById("hud-location").textContent = `${loc.icon} ${loc.name}`;
+    document.getElementById("sound-toggle-btn").textContent = state.soundOn ? "🔊 SFX On" : "🔇 SFX Off";
+
+    // Character switcher tabs
+    const switcher = document.getElementById("char-switcher");
+    switcher.innerHTML = "";
+    Object.values(CHARACTERS).forEach((ch) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "char-tab" + (ch.id === id ? " active" : "");
+      btn.textContent = `${ch.name.split(" ")[0]} (${state.chars[ch.id].trust}%)`;
+      btn.addEventListener("click", () => {
+        state.activeChar = ch.id;
+        state.hugged = false;
+        setDialogue(CHARACTERS[ch.id].greeting);
+        saveState();
+        renderGameUI();
+      });
+      switcher.appendChild(btn);
+    });
+
+    document.getElementById("speaker-name").textContent = info.name;
+    const relLabel = c.trust === 0 ? "Stranger" : c.trust < 30 ? "Acquaintance" : c.trust < 65 ? "Close" : "Devoted";
+    document.getElementById("char-meters").innerHTML = `
+      <span>💖 Trust: <strong>${c.trust}%</strong> (${relLabel})</span>
+      <span>😳 Blush: <strong>${c.blush}%</strong></span>
+      <span>💢 Jealousy: <strong>${c.jealousy}%</strong></span>
+    `;
+
+    const dlg = document.getElementById("dialogue-text");
+    if (!dlg.textContent.trim()) {
+      dlg.textContent = info.greeting;
+    }
+
+    document.getElementById("chapter-label").textContent = info.stages[c.stage - 1] || info.stages[0];
+    document.getElementById("stage-counter").textContent = `Stage ${c.stage} / 4`;
+
+    document.getElementById("char-wrapper").classList.toggle("hugged", Boolean(state.hugged));
+    renderCharacterSVG(id, c.blush);
+
+    document.querySelectorAll(".mode-tab").forEach((t) => {
+      t.classList.toggle("active", t.dataset.mode === state.mode);
+    });
+
+    renderActions();
+  }
+
+  // Realistic Painted Canvas Scenes
+  function drawSceneLoop(time) {
+    const canvas = document.getElementById("scene-canvas");
+    if (!canvas || document.getElementById("game-view").classList.contains("hidden")) {
+      animFrameId = requestAnimationFrame(drawSceneLoop);
+      return;
+    }
+    const dpr = window.devicePixelRatio || 1;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const loc = state.locationId;
+    if (loc === "hallway") {
+      const skyGrad = ctx.createLinearGradient(0, 0, w, h);
+      skyGrad.addColorStop(0, "#fef3c7");
+      skyGrad.addColorStop(0.55, "#fde68a");
+      skyGrad.addColorStop(1, "#78350f");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+      // Hallway windows & sunbeams
+      for (let i = 0; i < 3; i++) {
+        const wx = w * (0.14 + i * 0.28);
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.fillRect(wx, h * 0.12, w * 0.14, h * 0.36);
+      }
+      // Floor
+      ctx.fillStyle = "#5c3a21";
+      ctx.fillRect(0, h * 0.64, w, h * 0.36);
+      // Drifting sakura petals
+      ctx.fillStyle = "rgba(251, 113, 133, 0.72)";
+      for (let p = 0; p < 16; p++) {
+        const px = ((p * 97 + time * 0.04) % (w + 40)) - 20;
+        const py = ((p * 61 + time * 0.03) % (h * 0.75));
+        ctx.beginPath();
+        ctx.ellipse(px, py, 5, 3, (time * 0.002 + p), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (loc === "station") {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(0.65, "#1e293b");
+      grad.addColorStop(1, "#090d16");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Wet platform reflection
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(0, h * 0.68, w, h * 0.32);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.fillRect(0, h * 0.68, w, 6);
+      // Rain streaks
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.35)";
+      ctx.lineWidth = 1.2;
+      for (let r = 0; r < 45; r++) {
+        const rx = ((r * 73 - time * 0.18) % (w + 100) + (w + 100)) % (w + 100);
+        const ry = ((r * 53 + time * 0.45) % h);
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 8, ry + 18);
+        ctx.stroke();
+      }
+    } else if (loc === "rooftop") {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#1e1b4b");
+      grad.addColorStop(0.5, "#be123c");
+      grad.addColorStop(0.85, "#fb923c");
+      grad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      for (let b = 0; b < 8; b++) {
+        const bw = w / 8;
+        const bh = h * (0.22 + ((b * 37) % 24) / 100);
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(b * bw, h - bh - h * 0.18, bw - 4, bh + h * 0.18);
+      }
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    } else if (loc === "clocktower") {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#090d1c");
+      grad.addColorStop(0.65, "#2e1065");
+      grad.addColorStop(1, "#09090b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Glowing clock face
+      const cx = w * 0.5;
+      const cy = h * 0.34;
+      const rad = Math.min(w, h) * 0.16;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.55)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(time * 0.0005) * rad * 0.7, cy + Math.sin(time * 0.0005) * rad * 0.7);
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(time * 0.002) * rad * 0.9, cy + Math.sin(time * 0.002) * rad * 0.9);
+      ctx.stroke();
+      ctx.fillStyle = "#18181b";
+      ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    } else if (loc === "shrine") {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#1c0a14");
+      grad.addColorStop(0.55, "#881337");
+      grad.addColorStop(1, "#180810");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Torii silhouette
+      const tx = w * 0.5;
+      ctx.fillStyle = "#450a0a";
+      ctx.fillRect(tx - 110, h * 0.22, 220, 14);
+      ctx.fillRect(tx - 95, h * 0.28, 190, 10);
+      ctx.fillRect(tx - 70, h * 0.28, 16, h * 0.46);
+      ctx.fillRect(tx + 54, h * 0.28, 16, h * 0.46);
+      ctx.fillStyle = "#1c1917";
+      ctx.fillRect(0, h * 0.72, w, h * 0.28);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#291d16");
+      grad.addColorStop(0.65, "#451a03");
+      grad.addColorStop(1, "#1c1917");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+      // Warm pendant lamps
+      [0.25, 0.5, 0.75].forEach((fx) => {
+        const lx = w * fx;
+        const ly = h * 0.22;
+        ctx.strokeStyle = "#d97706";
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, ly);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(251, 191, 36, 0.28)";
+        ctx.beginPath();
+        ctx.arc(lx, ly + 12, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(lx, ly + 10, 8, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    ctx.restore();
+    animFrameId = requestAnimationFrame(drawSceneLoop);
+  }
+
+  function enterGame(preferredCharId) {
+    state.launched = true;
+    if (preferredCharId && CHARACTERS[preferredCharId]) {
+      state.activeChar = preferredCharId;
+      state.locationId = CHARACTERS[preferredCharId].homeLoc;
+      setDialogue(CHARACTERS[preferredCharId].greeting);
+    }
+    document.getElementById("portal-view").classList.add("hidden");
+    document.getElementById("game-view").classList.remove("hidden");
+    saveState();
+    renderGameUI();
+    if (!animFrameId) {
+      animFrameId = requestAnimationFrame(drawSceneLoop);
+    }
+  }
+
+  function returnToPortal() {
+    document.getElementById("game-view").classList.add("hidden");
+    document.getElementById("portal-view").classList.remove("hidden");
+    renderPortalCast();
+  }
+
+  function openModal(title, htmlContent) {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-body").innerHTML = htmlContent;
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function closeModal() {
+    document.getElementById("modal-backdrop").classList.add("hidden");
+  }
+
+  function openMapModal() {
+    const gridHtml = LOCATIONS.map(
+      (l) => `
+        <button type="button" class="map-item" data-travel="${l.id}">
+          <div style="font-weight:700;margin-bottom:4px;">${l.icon} ${l.name}</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">${l.desc}</div>
+          <div style="font-size:11px;color:#fda4af;">Often seen: ${CHARACTERS[l.defaultChar].name.split(" ")[0]}</div>
+        </button>
+      `
+    ).join("");
+    openModal("🗺️ Choose Where to Go Next", `<div class="map-grid">${gridHtml}</div>`);
+    document.querySelectorAll("[data-travel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dest = btn.dataset.travel;
+        const locObj = LOCATIONS.find((x) => x.id === dest);
+        state.locationId = dest;
+        state.periodIndex += 1;
+        if (state.periodIndex >= PERIODS.length) {
+          state.periodIndex = 0;
+          state.day += 1;
+        }
+        state.activeChar = locObj.defaultChar;
+        state.hugged = false;
+        setDialogue(`You arrive at ${locObj.name}. ${CHARACTERS[state.activeChar].greeting}`);
+        saveState();
+        closeModal();
+        renderGameUI();
+      });
+    });
+  }
+
+  function openEndingModal(title, description) {
+    openModal(`✨ ${title}`, `<p style="line-height:1.6;color:#e2e8f0;">${description}</p>`);
+  }
+
+  function openEndingsListModal() {
+    const allEndings = [
+      { id: "ending_miyamura", label: "Miyamura Ending" },
+      { id: "ending_gojo", label: "Gojo Ending" },
+      { id: "ending_megumi", label: "Megumi Ending" },
+      { id: "ending_vanitas", label: "Vanitas Ending" },
+      { id: "ending_sukuna", label: "Sukuna Ending" },
+      { id: "secret_harem", label: "Secret Crossroads Ending" },
+      { id: "jealousy_implosion", label: "Jealousy Implosion Ending" }
+    ];
+    const listHtml = allEndings
+      .map((e) => {
+        const unlocked = state.unlockedEndings.includes(e.id);
+        return `<div style="padding:10px 12px;border-radius:10px;margin-bottom:8px;background:rgba(255,255,255,0.05);display:flex;justify-content:space-between;">
+          <span>${e.label}</span>
+          <strong>${unlocked ? "✅ Unlocked" : "🔒 Locked"}</strong>
+        </div>`;
+      })
+      .join("");
+    openModal(`🏆 Endings (${state.unlockedEndings.length} / 7)`, listHtml);
+  }
+
+  function downloadStandaloneHTML() {
+    try {
+      const blob = new Blob([PRISTINE_HTML], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Fated_Hearts_Five_Crossroads_Game.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Downloaded Fated_Hearts_Five_Crossroads_Game.html!");
+    } catch (_) {
+      showToast("Could not trigger download in this frame.");
+    }
+  }
+
+  function copyPlayLink() {
+    const link = window.location.href.split("#")[0] + "#play";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(
+        () => showToast("Copied playable link (#play)!"),
+        () => showToast("Link ready: " + link)
+      );
+    } else {
+      showToast("Link ready: " + link);
+    }
+  }
+
+  function renderPortalCast() {
+    const grid = document.getElementById("portal-cast-grid");
+    grid.innerHTML = "";
+    Object.values(CHARACTERS).forEach((ch) => {
+      const loc = LOCATIONS.find((l) => l.id === ch.homeLoc);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "cast-card";
+      card.innerHTML = `
+        <div class="cast-avatar-box">
+          <svg viewBox="0 0 300 220" width="120" height="100">
+            <path d="M75 215 Q85 150 150 148 Q215 150 225 215 Z" fill="${ch.outfit}" />
+            <ellipse cx="150" cy="112" rx="46" ry="52" fill="${ch.skin}" />
+            <path d="M102 108 Q100 45 150 42 Q200 45 198 108 Q186 78 168 85 Q155 68 144 86 Q124 72 102 108 Z" fill="${ch.hair}" />
+          </svg>
+        </div>
+        <div class="cast-name">${ch.name}</div>
+        <div class="cast-role">${ch.role}</div>
+        <div class="cast-loc">${loc.icon} Meet at ${loc.name}</div>
+      `;
+      card.addEventListener("click", () => enterGame(ch.id));
+      grid.appendChild(card);
+    });
+
+    const contBtn = document.getElementById("continue-game-btn");
+    contBtn.style.display = hasSavedProgress() ? "inline-flex" : "none";
+  }
+
+  function bindEvents() {
+    document.getElementById("launch-game-btn").addEventListener("click", () => enterGame(state.activeChar));
+    document.getElementById("continue-game-btn").addEventListener("click", () => enterGame(state.activeChar));
+    document.getElementById("portal-copy-link").addEventListener("click", copyPlayLink);
+    document.getElementById("portal-download-html").addEventListener("click", downloadStandaloneHTML);
+    document.getElementById("back-portal-btn").addEventListener("click", returnToPortal);
+    document.getElementById("open-map-btn").addEventListener("click", openMapModal);
+    document.getElementById("open-endings-btn").addEventListener("click", openEndingsListModal);
+    document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") closeModal();
+    });
+
+    document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderGameUI();
+    });
+
+    document.getElementById("reset-game-btn").addEventListener("click", () => {
+      state = defaultState();
+      state.launched = true;
+      saveState();
+      setDialogue(CHARACTERS[state.activeChar].greeting);
+      renderGameUI();
+      showToast("Started a fresh run as strangers!");
+    });
+
+    document.querySelectorAll(".mode-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.mode = tab.dataset.mode;
+        renderGameUI();
+      });
+    });
+
+    document.querySelectorAll(".zone-btn").forEach((zone) => {
+      zone.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const z = zone.dataset.zone;
+        if (z === "cheek") applyInteraction("kiss");
+        else if (z === "hair") applyInteraction("hair");
+        else if (z === "chest") applyInteraction("hug");
+      });
+    });
+
+    document.getElementById("jealousy-toast").addEventListener("click", (e) => {
+      const rivalId = e.currentTarget.dataset.rivalId;
+      if (rivalId && CHARACTERS[rivalId]) {
+        state.activeChar = rivalId;
+        e.currentTarget.classList.add("hidden");
+        setDialogue(`"${CHARACTERS[rivalId].jealousLine}"`);
+        renderGameUI();
+      }
+    });
+  }
+
+  function init() {
+    renderPortalCast();
+    bindEvents();
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#play-")) {
+      const target = hash.replace("#play-", "");
+      enterGame(CHARACTERS[target] ? target : "miyamura");
+    } else if (hash === "#play") {
+      enterGame(state.activeChar || "miyamura");
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
